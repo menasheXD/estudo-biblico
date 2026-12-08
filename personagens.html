@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Estudos bíblicos — Consultas Cristãs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1a3a5c;
+      --navy-dark: #102540;
+      --navy-mid: #234b6e;
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-pale: rgba(201,168,76,0.15);
+      --white: #ffffff;
+      --bg: #f5f7fa;
+      --text: #1c2b3a;
+      --text-muted: #5a6e82;
+      --border: rgba(26,58,92,0.12);
+      --ok: #2f7d4f;
+      --ok-bg: #e6f4ec;
+      --err: #b3372f;
+      --err-bg: #fbeceb;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--navy);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      flex-shrink: 0;
+      border-bottom: 2px solid var(--gold);
+      gap: 8px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--gold-light); }
+    .back-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    .header-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 15px;
+      color: var(--white);
+      font-style: italic;
+      text-align: center;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      color: var(--gold);
+      background: var(--gold-pale);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    /* ── LAYOUT: SIDEBAR + CONTEÚDO ── */
+    .layout { flex: 1; display: flex; min-width: 0; }
+
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--navy-mid);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 10px;
+    }
+
+    .sidebar-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .sidebar-close {
+      display: none;
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.7);
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .study-list { list-style: none; }
+    .study-list li { border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .study-list li:first-child { border-top: 1px solid rgba(255,255,255,0.07); }
+
+    .study-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      border-left: 3px solid transparent;
+      padding: 13px 14px;
+      text-align: left;
+      color: rgba(255,255,255,0.72);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+      transition: background 0.2s, color 0.2s;
+    }
+    .study-btn:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+    .study-btn.active {
+      color: var(--white);
+      background: rgba(201,168,76,0.12);
+      border-left-color: var(--gold);
+    }
+    .study-btn:focus-visible, .btn:focus-visible, .option:focus-visible,
+    .menu-btn:focus-visible, .sidebar-close:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .study-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: rgba(201,168,76,0.15);
+      border-radius: 4px;
+      padding: 2px 7px;
+      flex-shrink: 0;
+      min-width: 26px;
+      text-align: center;
+    }
+
+    .study-name { flex: 1; }
+
+    .study-score {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #bfe9cf;
+      background: rgba(47,125,79,0.35);
+      border-radius: 10px;
+      padding: 2px 8px;
+      margin-top: 1px;
+    }
+
+    .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+    /* Barra "escolher estudo" (só no celular) */
+    .study-bar { display: none; background: var(--navy-dark); padding: 10px 16px; }
+    .menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--white);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .menu-btn svg { width: 18px; height: 18px; stroke: var(--gold-light); fill: none; stroke-width: 2; flex-shrink: 0; }
+    .menu-btn span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,22,38,0.6);
+      z-index: 40;
+    }
+    .overlay.visible { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #1a3a5c 60%, #0d2540 100%);
+      padding: 28px 20px 24px;
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .hero h1 {
+      font-family: 'Crimson Pro', serif;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: var(--gold-light);
+      font-style: italic;
+      font-family: 'Crimson Pro', serif;
+    }
+
+    /* ── ETAPAS ── */
+    .steps { background: var(--navy-mid); display: flex; justify-content: center; }
+
+    .step {
+      flex: 1;
+      max-width: 240px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      border-bottom: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .step .dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      flex-shrink: 0;
+    }
+    .step.active { color: var(--white); border-bottom-color: var(--gold); background: rgba(201,168,76,0.1); }
+    .step.active .dot { background: var(--gold); color: var(--navy-dark); }
+    .step.done { color: var(--gold-light); }
+    .step.done .dot { background: rgba(201,168,76,0.25); color: var(--gold-light); }
+
+    /* ── CONTEÚDO ── */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    .panel { display: none; }
+    .panel.visible { display: block; }
+
+    .panel-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .panel-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+
+    /* ── LEITURA ── */
+    .leitura { max-width: 720px; margin: 0 auto; }
+
+    .leitura-sec h2 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .leitura-sec p {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.2rem;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .versiculo {
+      margin: 20px 0;
+      padding: 14px 18px;
+      border-left: 3px solid var(--gold);
+      background: rgba(201,168,76,0.12);
+      border-radius: 0 6px 6px 0;
+    }
+    .versiculo p {
+      font-style: italic;
+      font-size: 1.2rem;
+      line-height: 1.6;
+      color: #4a3a12;
+      margin-bottom: 6px;
+    }
+    .versiculo cite {
+      font-family: 'Source Sans 3', sans-serif;
+      font-style: normal;
+      font-size: 13px;
+      font-weight: 600;
+      color: #8a6d1d;
+    }
+
+    .figura { margin: 26px 0 38px; }
+
+    .figura-img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 6px;
+      border-top: 3px solid var(--gold);
+      background: #e9eef4;
+    }
+
+    .figura-vazia {
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.4;
+      border: 2px dashed rgba(26,58,92,0.25);
+      border-top: 3px solid var(--gold);
+      border-radius: 6px;
+      background: rgba(26,58,92,0.04);
+    }
+    .figura-vazia svg { width: 34px; height: 34px; stroke: var(--navy); fill: none; stroke-width: 1.5; opacity: 0.45; }
+
+    .figura figcaption {
+      font-family: 'Crimson Pro', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .leitura-sec h2 { font-size: 1.4rem; }
+      .leitura-sec p, .versiculo p { font-size: 1.12rem; }
+    }
+
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--navy-mid); }
+    .btn:disabled { background: #cfd8e2; color: #8a99a8; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+    .btn-ghost:hover { background: rgba(26,58,92,0.06); }
+
+    /* ── QUIZ ── */
+    .quiz-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 20px 18px;
+    }
+
+    .progress-wrap { margin-bottom: 16px; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: rgba(26,58,92,0.1); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--gold); transition: width 0.4s ease; }
+
+    .question-text {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 16px;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      line-height: 1.45;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .option .letter {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option:hover:not(:disabled) { border-color: var(--gold); background: var(--white); }
+    .option.correct { border-color: var(--ok); background: var(--ok-bg); }
+    .option.correct .letter { background: var(--ok); border-color: var(--ok); color: var(--white); }
+    .option.wrong { border-color: var(--err); background: var(--err-bg); }
+    .option.wrong .letter { background: var(--err); border-color: var(--err); color: var(--white); }
+    .option:disabled { cursor: default; }
+
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      border-left: 3px solid;
+    }
+    .feedback.visible { display: block; }
+    .feedback.ok { background: var(--ok-bg); border-color: var(--ok); color: #1f5a37; }
+    .feedback.err { background: var(--err-bg); border-color: var(--err); color: #7f2822; }
+    .feedback strong { display: block; margin-bottom: 2px; }
+
+    /* ── RESULTADO ── */
+    .result-top {
+      background: linear-gradient(160deg, #1a3a5c 60%, #0d2540 100%);
+      border-bottom: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+    .result-top h2 { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 1.5rem; font-weight: 600; margin-bottom: 4px; }
+    .result-msg { font-family: 'Crimson Pro', serif; font-style: italic; color: var(--gold-light); font-size: 1.05rem; }
+
+    .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+
+    .score-box { background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 14px 8px; text-align: center; }
+    .score-box .num { font-family: 'Crimson Pro', serif; font-size: 2.2rem; font-weight: 600; line-height: 1; margin-bottom: 4px; }
+    .score-box .lbl { font-size: 13px; color: var(--text-muted); }
+    .score-box.ok { border-top: 3px solid var(--ok); }
+    .score-box.ok .num { color: var(--ok); }
+    .score-box.err { border-top: 3px solid var(--err); }
+    .score-box.err .num { color: var(--err); }
+    .score-box.pct { border-top: 3px solid var(--gold); }
+    .score-box.pct .num { color: var(--navy); }
+
+    .review-title { font-family: 'Crimson Pro', serif; font-size: 1.15rem; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+
+    .review-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-left: 4px solid;
+      border-radius: 0 6px 6px 0;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .review-item.ok { border-left-color: var(--ok); }
+    .review-item.err { border-left-color: var(--err); }
+    .review-item .q { font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .review-item .a { color: var(--text-muted); }
+    .review-item .a b { color: var(--text); font-weight: 600; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--navy-dark); text-align: center; padding: 12px; font-size: 11px; color: rgba(255,255,255,0.4); flex-shrink: 0; }
+
+    /* ── DESKTOP ── */
+    @media (min-width: 900px) {
+      header { height: 60px; padding: 0 32px; }
+      .sidebar { position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow-y: auto; }
+      .hero { padding: 36px 32px 30px; }
+      main { padding: 28px 28px 40px; }
+      .quiz-card { padding: 28px 30px; }
+      .question-text { font-size: 1.5rem; }
+    }
+
+    /* ── CELULAR / TABLET: sidebar vira menu deslizante ── */
+    @media (max-width: 899px) {
+      .sidebar {
+        position: fixed;
+        top: 0; bottom: 0; left: 0;
+        width: min(86vw, 320px);
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        overflow-y: auto;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+      }
+      .sidebar.open { transform: none; }
+      .sidebar-close { display: block; }
+      .study-bar { display: block; }
+    }
+
+    @media (max-width: 480px) {
+      .step { font-size: 12px; gap: 5px; }
+      .score-box .num { font-size: 1.8rem; }
+      .btn { width: 100%; }
+      .header-badge { display: none; }
+    }
+
+    /* ── AJUSTES EXTRAS PARA CELULAR ── */
+    html { -webkit-text-size-adjust: 100%; }
+    button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    body.menu-aberto { overflow: hidden; }
+
+    @media (max-width: 899px) {
+      header, main {
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+      }
+      .sidebar { height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+      .sidebar-close { font-size: 30px; padding: 4px 12px; }
+      .study-btn { min-height: 52px; padding: 14px; font-size: 15px; align-items: center; }
+      .menu-btn { min-height: 46px; }
+      .option { min-height: 52px; align-items: center; }
+      .btn { min-height: 46px; }
+      footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    }
+
+    /* Telas de toque não têm "hover": evita o destaque ficar preso depois de tocar */
+    @media (hover: none) {
+      .option:hover:not(:disabled) { border-color: var(--border); background: var(--bg); }
+      .study-btn:hover:not(.active) { background: none; color: rgba(255,255,255,0.72); }
+    }
+
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <a href="index.html" class="back-link">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Início
+    </a>
+    <div class="header-title">Consultas Cristãs</div>
+    <div class="header-badge">Estudo bíblico</div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ═════ BARRA LATERAL ═════ -->
+    <aside class="sidebar" id="sidebar" aria-label="Lista de estudos">
+      <div class="sidebar-head">
+        <div class="sidebar-title">Escolha um estudo</div>
+        <button class="sidebar-close" onclick="fecharMenu()" aria-label="Fechar menu">×</button>
+      </div>
+      <ul class="study-list" id="study-list"></ul>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="fecharMenu()"></div>
+
+    <div class="content">
+
+      <!-- Botão do menu (celular) -->
+      <div class="study-bar">
+        <button class="menu-btn" id="menu-btn" onclick="abrirMenu()" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span id="menu-btn-label">Escolher estudo</span>
+        </button>
+      </div>
+
+      <div class="hero">
+        <h1 id="titulo-estudo"></h1>
+        <p id="subtitulo-estudo"></p>
+      </div>
+
+      <div class="steps" aria-label="Etapas do estudo">
+        <div class="step active" id="step-1"><span class="dot">1</span><span>Leitura</span></div>
+        <div class="step" id="step-2"><span class="dot">2</span><span>Perguntas</span></div>
+        <div class="step" id="step-3"><span class="dot">3</span><span>Resultado</span></div>
+      </div>
+
+      <main>
+
+        <!-- ETAPA 1: LEITURA -->
+        <section class="panel visible" id="panel-leitura">
+          <article class="leitura" id="leitura"></article>
+
+          <div class="actions">
+            <button class="btn" onclick="iniciarQuiz()">Terminei a leitura — responder perguntas</button>
+          </div>
+        </section>
+
+        <!-- ETAPA 2: PERGUNTAS -->
+        <section class="panel" id="panel-quiz">
+          <h2 class="panel-title">Perguntas de fixação</h2>
+          <p class="panel-sub">Escolha uma resposta em cada pergunta. Você verá na hora se acertou.</p>
+
+          <div class="quiz-card">
+            <div class="progress-wrap">
+              <div class="progress-text">
+                <span id="progress-label"></span>
+                <span id="progress-score"></span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="btn-next" onclick="proxima()" disabled>Próxima pergunta</button>
+          </div>
+        </section>
+
+        <!-- ETAPA 3: RESULTADO -->
+        <section class="panel" id="panel-result">
+          <div class="result-top">
+            <h2>Estudo concluído!</h2>
+            <div class="result-msg" id="result-msg"></div>
+          </div>
+
+          <div class="score-grid">
+            <div class="score-box ok"><div class="num" id="r-ok">0</div><div class="lbl">Acertos</div></div>
+            <div class="score-box err"><div class="num" id="r-err">0</div><div class="lbl">Erros</div></div>
+            <div class="score-box pct"><div class="num" id="r-pct">0%</div><div class="lbl">Aproveitamento</div></div>
+          </div>
+
+          <h3 class="review-title">Revise suas respostas</h3>
+          <div id="review-list"></div>
+
+          <div class="actions">
+            <button class="btn btn-ghost" onclick="marcarEtapa(1)">Reler o estudo</button>
+            <button class="btn" onclick="iniciarQuiz()">Refazer as perguntas</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer>©IrmãosemCristo — Consulta Cristã</footer>
+</div>
+
+<script>
+  /* ═══════════════════════════════════════════════════════
+     ✏️  CONFIGURE AQUI OS SEUS ESTUDOS
+     ═══════════════════════════════════════════════════════
+
+     Em cada estudo, a "leitura" é uma lista de seções. Cada seção tem:
+       titulo, paragrafos (lista de textos), versiculo (opcional) e imagem.
+     A imagem aparece logo depois do texto da seção.
+     Para colocar a foto: cole o link no campo "url" (pode ser um link da internet
+     ou o caminho de um arquivo seu, ex: "imagens/davi1.jpg").
+     Enquanto "url" estiver vazio, aparece uma caixa tracejada no lugar.
+
+     Nas perguntas, "correta" é a posição da resposta certa:
+     0 = A, 1 = B, 2 = C, 3 = D
+  */
+
+  /* ── ESTUDO 1 (preenchido) ── */
+  const estudo1 = {
+    titulo: "Estudo sobre Davi",
+    subtitulo: "Leia com calma e depois responda às perguntas",
+
+    leitura: [
+      {
+        titulo: "Quem foi Davi?",
+        paragrafos: [
+          "Davi nasceu em Belém, na tribo de Judá, e era o filho mais novo de Jessé. Tornou-se o segundo rei de Israel e é uma das figuras mais importantes de toda a Bíblia.",
+          "Sua história mostra como Deus escolhe e transforma pessoas simples, e também como ele restaura quem erra e se arrepende."
+        ],
+        versiculo: {
+          texto: "Achei Davi, filho de Jessé, homem conforme o meu coração, que fará toda a minha vontade.",
+          ref: "Atos 13:22"
+        },
+        imagem: { url: "", legenda: "Belém, a cidade onde Davi nasceu", alt: "Vista de Belém" }
+      },
+      {
+        titulo: "O pastor escolhido",
+        paragrafos: [
+          "Deus enviou o profeta Samuel à casa de Jessé para ungir o novo rei. Jessé apresentou sete filhos, e nenhum deles foi o escolhido. Faltava o mais novo, que estava no campo cuidando das ovelhas.",
+          "Era Davi. Deus não escolheu pela aparência ou pela força, mas pelo coração."
+        ],
+        versiculo: {
+          texto: "O homem vê o exterior, porém o Senhor, o coração.",
+          ref: "1 Samuel 16:7"
+        },
+        imagem: { url: "", legenda: "Samuel unge Davi diante de sua família", alt: "Samuel ungindo Davi" }
+      },
+      {
+        titulo: "A harpa de Davi",
+        paragrafos: [
+          "Enquanto isso, o rei Saul vivia atormentado e inquieto. Seus servos sugeriram buscar alguém que tocasse harpa para acalmá-lo, e Davi foi chamado ao palácio.",
+          "Quando Davi tocava, Saul se sentia aliviado. Antes de ser rei, Davi já servia com os dons que Deus lhe deu, e foi assim que entrou na corte."
+        ],
+        imagem: { url: "", legenda: "Davi tocando harpa diante do rei Saul", alt: "Davi tocando harpa" }
+      },
+      {
+        titulo: "Davi e Golias",
+        paragrafos: [
+          "O exército de Israel estava paralisado de medo diante de Golias, um gigante filisteu de quase três metros de altura. Todos os dias ele desafiava o povo de Deus, e ninguém se atrevia a enfrentá-lo.",
+          "Davi, ainda jovem, apareceu e se ofereceu para lutar. Recusou a armadura do rei, pegou sua funda e cinco pedras lisas do ribeiro, e enfrentou o gigante confiando em Deus, não em armas."
+        ],
+        versiculo: {
+          texto: "Eu, porém, vou contra ti em nome do Senhor dos Exércitos.",
+          ref: "1 Samuel 17:45"
+        },
+        imagem: { url: "", legenda: "Davi diante de Golias no vale de Elá", alt: "Davi e Golias" }
+      },
+      {
+        titulo: "Jônatas e a perseguição",
+        paragrafos: [
+          "Depois da vitória, Davi ficou famoso. Jônatas, filho de Saul, tornou-se seu grande amigo e fez uma aliança com ele, amando-o como a si mesmo.",
+          "Saul, porém, sentiu inveja e passou a perseguir Davi para matá-lo. Davi precisou fugir e viveu anos escondido em cavernas e no deserto."
+        ],
+        imagem: { url: "", legenda: "A amizade entre Davi e Jônatas", alt: "Davi e Jônatas" }
+      },
+      {
+        titulo: "Davi poupa a vida de Saul",
+        paragrafos: [
+          "Em uma caverna em En-Gedi, Saul entrou sem saber que Davi e seus homens estavam escondidos lá dentro. Seus companheiros viram ali a chance de acabar com o perseguidor.",
+          "Davi recusou. Apenas cortou um pedaço da roupa de Saul e disse que não levantaria a mão contra o ungido do Senhor. Ele confiava que Deus faria justiça no tempo certo."
+        ],
+        imagem: { url: "", legenda: "A caverna de En-Gedi, no deserto de Judá", alt: "Caverna de En-Gedi" }
+      },
+      {
+        titulo: "Davi, rei de Israel",
+        paragrafos: [
+          "Davi tinha trinta anos quando começou a reinar. Governou sete anos e meio em Hebrom, sobre Judá, e depois trinta e três anos em Jerusalém, sobre todo o Israel e Judá. No total, foram quarenta anos de reinado.",
+          "Ele conquistou Jerusalém e a fez sua capital, conhecida como a Cidade de Davi."
+        ],
+        imagem: { url: "", legenda: "Jerusalém, a Cidade de Davi", alt: "Vista de Jerusalém" }
+      },
+      {
+        titulo: "A arca e a promessa de Deus",
+        paragrafos: [
+          "Davi desejava que Deus fosse o centro da nação. Levou a arca da aliança para Jerusalém com grande alegria, e dançou diante do Senhor.",
+          "Depois, quis construir uma casa para Deus. Deus respondeu que seria Salomão, seu filho, quem a construiria, e fez a Davi uma promessa maior: o seu trono seria estabelecido para sempre."
+        ],
+        imagem: { url: "", legenda: "A arca da aliança sendo levada a Jerusalém", alt: "Arca da aliança" }
+      },
+      {
+        titulo: "A queda e o arrependimento",
+        paragrafos: [
+          "Davi era um grande homem, mas também falhou gravemente. Ele pecou com Bate-Seba e mandou matar seu marido, Urias. Por um tempo, tentou esconder o que havia feito.",
+          "Deus enviou o profeta Natã, que o confrontou. Davi não se defendeu: reconheceu o pecado e se arrependeu de verdade. Mesmo perdoado, ele enfrentou as consequências do que fez."
+        ],
+        versiculo: {
+          texto: "Cria em mim, ó Deus, um coração puro, e renova dentro de mim um espírito inabalável.",
+          ref: "Salmo 51:10"
+        },
+        imagem: { url: "", legenda: "O profeta Natã confronta o rei Davi", alt: "Natã e Davi" }
+      },
+      {
+        titulo: "Os Salmos e o legado de Davi",
+        paragrafos: [
+          "Davi escreveu muitos Salmos, nos quais expressou louvor, medo, arrependimento e confiança em Deus. Eles continuam ajudando milhões de pessoas a orar até hoje.",
+          "Ele morreu em boa velhice, depois de quarenta anos de reinado. Séculos depois, o Novo Testamento apresenta Jesus como o descendente de Davi, o Rei prometido que reina para sempre."
+        ],
+        versiculo: {
+          texto: "O Senhor é o meu pastor; nada me faltará.",
+          ref: "Salmo 23:1"
+        },
+        imagem: { url: "", legenda: "Davi, o pastor que se tornou rei", alt: "Davi, pastor e rei" }
+      }
+    ],
+
+    perguntas: [
+      {
+        pergunta: "Qual era a ocupação de Davi antes de ser rei?",
+        opcoes: ["Soldado", "Pastor de ovelhas", "Sacerdote", "Comerciante"],
+        correta: 1,
+        explicacao: "Davi cuidava das ovelhas de seu pai em Belém quando Samuel o ungiu."
+      },
+      {
+        pergunta: "Quem ungiu Davi como futuro rei de Israel?",
+        opcoes: ["Natã", "Elias", "Samuel", "Jônatas"],
+        correta: 2,
+        explicacao: "Deus enviou o profeta Samuel à casa de Jessé para ungir o escolhido (1 Samuel 16)."
+      },
+      {
+        pergunta: "Com que arma Davi derrotou Golias?",
+        opcoes: ["Uma espada", "Uma lança", "Um arco e flecha", "Uma funda e uma pedra"],
+        correta: 3,
+        explicacao: "Davi enfrentou o gigante com uma funda, confiando no nome do Senhor (1 Samuel 17)."
+      },
+      {
+        pergunta: "Quem foi o grande amigo de Davi, filho do rei Saul?",
+        opcoes: ["Jônatas", "Absalão", "Joabe", "Salomão"],
+        correta: 0,
+        explicacao: "Jônatas fez aliança com Davi e o amou como a si mesmo (1 Samuel 18)."
+      },
+      {
+        pergunta: "Qual profeta confrontou Davi por seu pecado com Bate-Seba?",
+        opcoes: ["Natã", "Samuel", "Isaías", "Gade"],
+        correta: 0,
+        explicacao: "Natã levou Davi a reconhecer o pecado, e ele se arrependeu (2 Samuel 12)."
+      },
+      {
+        pergunta: "Por quantos anos Davi reinou sobre Israel?",
+        opcoes: ["20 anos", "30 anos", "40 anos", "70 anos"],
+        correta: 2,
+        explicacao: "Foram sete anos e meio em Hebrom e trinta e três em Jerusalém, ao todo quarenta anos (2 Samuel 5:4-5)."
+      }
+    ]
+  };
+
+  /* ── LISTA DOS 10 ESTUDOS ──
+     Do 2 ao 10 estão usando o mesmo conteúdo do estudo 1.
+     Para personalizar, troque "estudo1.leitura" e "estudo1.perguntas"
+     pelas listas do seu estudo (mesmo formato do estudo 1 acima). */
+  const estudos = [
+    estudo1,
+
+    {
+      titulo: "Por que ler a Bíblia?",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,         // ← troque pela leitura do estudo 2
+      perguntas: estudo1.perguntas      // ← troque pelas perguntas do estudo 2
+    },
+    {
+      titulo: "Título do estudo 3",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 4",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 5",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 6",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 7",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 8",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 9",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    },
+    {
+      titulo: "Título do estudo 10",
+      subtitulo: estudo1.subtitulo,
+      leitura: estudo1.leitura,
+      perguntas: estudo1.perguntas
+    }
+  ];
+
+  /* ═══════════════════════════════════════════════════════
+     A PARTIR DAQUI NÃO PRECISA MEXER
+     ═══════════════════════════════════════════════════════ */
+
+  const letras = ["A", "B", "C", "D", "E", "F"];
+  const CHAVE = "consultacrista-resultados";
+  let estudoAtual = 0;
+  let indice = 0;
+  let acertos = 0;
+  let respostas = [];
+  let respondida = false;
+  let resultados = {};
+
+  const $ = (id) => document.getElementById(id);
+
+  /* Guarda o resultado de cada estudo (se o navegador permitir) */
+  try { resultados = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { resultados = {}; }
+  function salvarResultados() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(resultados)); } catch (e) {}
+  }
+
+  /* ── Menu lateral ── */
+  function montarMenu() {
+    const lista = $("study-list");
+    lista.innerHTML = "";
+    estudos.forEach((e, i) => {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "study-btn" + (i === estudoAtual ? " active" : "");
+      if (i === estudoAtual) b.setAttribute("aria-current", "true");
+
+      const num = document.createElement("span");
+      num.className = "study-num";
+      num.textContent = i + 1;
+
+      const nome = document.createElement("span");
+      nome.className = "study-name";
+      nome.textContent = e.titulo;
+
+      b.appendChild(num);
+      b.appendChild(nome);
+
+      const r = resultados[i];
+      if (r) {
+        const sc = document.createElement("span");
+        sc.className = "study-score";
+        sc.textContent = r.acertos + "/" + r.total;
+        sc.title = "Seu último resultado";
+        b.appendChild(sc);
+      }
+
+      b.onclick = () => abrirEstudo(i);
+      li.appendChild(b);
+      lista.appendChild(li);
+    });
+  }
+
+  function abrirMenu() {
+    $("sidebar").classList.add("open");
+    document.body.classList.add("menu-aberto");
+    $("overlay").classList.add("visible");
+    $("menu-btn").setAttribute("aria-expanded", "true");
+  }
+  function fecharMenu() {
+    $("sidebar").classList.remove("open");
+    document.body.classList.remove("menu-aberto");
+    $("overlay").classList.remove("visible");
+    $("menu-btn").setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharMenu(); });
+
+  /* ── Abrir um estudo ── */
+  function abrirEstudo(i) {
+    estudoAtual = i;
+    const e = estudos[i];
+
+    $("titulo-estudo").textContent = e.titulo;
+    $("subtitulo-estudo").textContent = e.subtitulo;
+    $("menu-btn-label").textContent = "Estudo " + (i + 1) + " — " + e.titulo;
+    document.title = e.titulo + " — Consultas Cristãs";
+
+    montarMenu();
+    montarLeitura();
+    marcarEtapa(1);
+    fecharMenu();
+  }
+
+  /* ── Etapas ── */
+  function marcarEtapa(n) {
+    [1, 2, 3].forEach((i) => {
+      const el = $("step-" + i);
+      el.classList.toggle("active", i === n);
+      el.classList.toggle("done", i < n);
+    });
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("visible"));
+    $(["panel-leitura", "panel-quiz", "panel-result"][n - 1]).classList.add("visible");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* ── Leitura ── */
+  function montarLeitura() {
+    const box = $("leitura");
+    box.innerHTML = "";
+
+    estudos[estudoAtual].leitura.forEach((sec) => {
+      const el = document.createElement("section");
+      el.className = "leitura-sec";
+
+      if (sec.titulo) {
+        const h = document.createElement("h2");
+        h.textContent = sec.titulo;
+        el.appendChild(h);
+      }
+
+      (sec.paragrafos || []).forEach((t) => {
+        const p = document.createElement("p");
+        p.textContent = t;
+        el.appendChild(p);
+      });
+
+      if (sec.versiculo) {
+        const bq = document.createElement("blockquote");
+        bq.className = "versiculo";
+        const p = document.createElement("p");
+        p.textContent = "“" + sec.versiculo.texto + "”";
+        const c = document.createElement("cite");
+        c.textContent = sec.versiculo.ref;
+        bq.appendChild(p);
+        bq.appendChild(c);
+        el.appendChild(bq);
+      }
+
+      if (sec.imagem) {
+        const fig = document.createElement("figure");
+        fig.className = "figura";
+
+        if (sec.imagem.url) {
+          const img = document.createElement("img");
+          img.className = "figura-img";
+          img.src = sec.imagem.url;
+          img.alt = sec.imagem.alt || sec.imagem.legenda || "";
+          img.loading = "lazy";
+          fig.appendChild(img);
+        } else {
+          const v = document.createElement("div");
+          v.className = "figura-vazia";
+          v.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Sua imagem aparecerá aqui.<br>Cole o link no campo <b>url</b>.</span>';
+          fig.appendChild(v);
+        }
+
+        if (sec.imagem.legenda) {
+          const cap = document.createElement("figcaption");
+          cap.textContent = sec.imagem.legenda;
+          fig.appendChild(cap);
+        }
+        el.appendChild(fig);
+      }
+
+      box.appendChild(el);
+    });
+  }
+
+  /* ── Quiz ── */
+  function iniciarQuiz() {
+    indice = 0;
+    acertos = 0;
+    respostas = [];
+    marcarEtapa(2);
+    mostrarPergunta();
+  }
+
+  function mostrarPergunta() {
+    const perguntas = estudos[estudoAtual].perguntas;
+    const total = perguntas.length;
+    const p = perguntas[indice];
+    respondida = false;
+
+    $("progress-label").textContent = "Pergunta " + (indice + 1) + " de " + total;
+    $("progress-score").textContent = "Acertos: " + acertos;
+    $("progress-fill").style.width = (indice / total * 100) + "%";
+    $("question-text").textContent = p.pergunta;
+
+    const box = $("options");
+    box.innerHTML = "";
+    p.opcoes.forEach((texto, i) => {
+      const b = document.createElement("button");
+      b.className = "option";
+      b.type = "button";
+      b.innerHTML = '<span class="letter">' + letras[i] + '</span><span></span>';
+      b.lastChild.textContent = texto;
+      b.onclick = () => responder(i);
+      box.appendChild(b);
+    });
+
+    const fb = $("feedback");
+    fb.className = "feedback";
+    fb.innerHTML = "";
+
+    const btn = $("btn-next");
+    btn.disabled = true;
+    btn.textContent = indice === total - 1 ? "Ver resultado" : "Próxima pergunta";
+  }
+
+  function responder(i) {
+    if (respondida) return;
+    respondida = true;
+
+    const perguntas = estudos[estudoAtual].perguntas;
+    const p = perguntas[indice];
+    const certo = i === p.correta;
+    if (certo) acertos++;
+    respostas.push({ escolhida: i, certo });
+
+    document.querySelectorAll("#options .option").forEach((b, j) => {
+      b.disabled = true;
+      if (j === p.correta) b.classList.add("correct");
+      if (j === i && !certo) b.classList.add("wrong");
+    });
+
+    const fb = $("feedback");
+    fb.className = "feedback visible " + (certo ? "ok" : "err");
+    fb.innerHTML = "<strong>" + (certo ? "Resposta certa!" : "Resposta errada.") + "</strong>";
+    if (!certo) fb.appendChild(document.createTextNode("A resposta certa é " + letras[p.correta] + ". "));
+    if (p.explicacao) {
+      const span = document.createElement("span");
+      span.textContent = p.explicacao;
+      fb.appendChild(span);
+    }
+
+    $("progress-score").textContent = "Acertos: " + acertos;
+    $("progress-fill").style.width = ((indice + 1) / perguntas.length * 100) + "%";
+    $("btn-next").disabled = false;
+  }
+
+  function proxima() {
+    if (indice < estudos[estudoAtual].perguntas.length - 1) {
+      indice++;
+      mostrarPergunta();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  /* ── Resultado ── */
+  function mostrarResultado() {
+    const perguntas = estudos[estudoAtual].perguntas;
+    const total = perguntas.length;
+    const erros = total - acertos;
+    const pct = Math.round(acertos / total * 100);
+
+    $("r-ok").textContent = acertos;
+    $("r-err").textContent = erros;
+    $("r-pct").textContent = pct + "%";
+
+    let msg;
+    if (pct === 100) msg = "Perfeito! Você fixou todo o conteúdo.";
+    else if (pct >= 70) msg = "Muito bem! Você aprendeu a maior parte.";
+    else if (pct >= 40) msg = "Bom começo. Releia o estudo e tente de novo.";
+    else msg = "Vale reler o estudo com calma e refazer as perguntas.";
+    $("result-msg").textContent = msg;
+
+    const lista = $("review-list");
+    lista.innerHTML = "";
+    perguntas.forEach((p, i) => {
+      const r = respostas[i];
+      const item = document.createElement("div");
+      item.className = "review-item " + (r.certo ? "ok" : "err");
+
+      const q = document.createElement("div");
+      q.className = "q";
+      q.textContent = (i + 1) + ". " + p.pergunta;
+
+      const a = document.createElement("div");
+      a.className = "a";
+      if (r.certo) {
+        a.innerHTML = "Você acertou: <b></b>";
+        a.querySelector("b").textContent = p.opcoes[p.correta];
+      } else {
+        a.innerHTML = "Você marcou: <b></b><br>Resposta certa: <b></b>";
+        const bs = a.querySelectorAll("b");
+        bs[0].textContent = p.opcoes[r.escolhida];
+        bs[1].textContent = p.opcoes[p.correta];
+      }
+
+      item.appendChild(q);
+      item.appendChild(a);
+      lista.appendChild(item);
+    });
+
+    resultados[estudoAtual] = { acertos, total };
+    salvarResultados();
+    montarMenu();
+
+    marcarEtapa(3);
+  }
+
+  abrirEstudo(0);
+</script>
+</body>
+</html>
