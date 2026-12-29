@@ -157,7 +157,7 @@
       flex-shrink: 0;
     }
 
-    /* ── ÁREA DE CONTEÚDO / IFRAME ── */
+    /* ── ÁREA DE CONTEÚDO ── */
     .content-area {
       flex: 1;
       display: flex;
@@ -209,18 +209,18 @@
       line-height: 1.6;
     }
 
-    /* Container do iframe */
-    .iframe-container {
+    /* Container do conteúdo */
+    .study-container {
       flex: 1;
       display: none;
       flex-direction: column;
     }
 
-    .iframe-container.visible {
+    .study-container.visible {
       display: flex;
     }
 
-    .iframe-header {
+    .study-header {
       background: var(--white);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
@@ -229,7 +229,7 @@
       justify-content: space-between;
     }
 
-    .iframe-question-title {
+    .study-question-title {
       font-size: 13px;
       font-weight: 600;
       color: var(--navy);
@@ -237,14 +237,14 @@
       line-height: 1.3;
     }
 
-    .iframe-nav-btns {
+    .study-nav-btns {
       display: flex;
       gap: 6px;
       flex-shrink: 0;
       margin-left: 12px;
     }
 
-    .iframe-nav-btns button {
+    .study-nav-btns button {
       background: var(--navy);
       color: var(--white);
       border: none;
@@ -256,14 +256,87 @@
       transition: background 0.2s;
     }
 
-    .iframe-nav-btns button:hover { background: var(--navy-mid); }
-    .iframe-nav-btns button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
+    .study-nav-btns button:hover { background: var(--navy-mid); }
+    .study-nav-btns button:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
-    iframe {
+    .study-content {
       flex: 1;
       width: 100%;
-      border: none;
       min-height: 400px;
+      background-color: #F0F5FB;
+      font: italic 400 1em 'Crimson Pro', sans-serif;
+      text-align: center;
+      color: #000000;
+      padding: 16px 20px;
+    }
+
+    .study-content h1 {
+      font-size: 2em;
+      font-weight: bold;
+      margin: 0.67em 0;
+      text-shadow: 2px 2px 1px rgba(150, 150, 150, 0.486);
+      font-family: 'Crimson Pro', serif;
+      text-decoration: underline;
+    }
+
+    .study-content h2 {
+      font-size: 1.5em;
+      margin: 0.83em 0;
+      text-shadow: 2px 2px 1px rgba(150, 150, 150, 0.53);
+      text-decoration: underline;
+      font-family: 'Crimson Pro', serif;
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .study-content h3 {
+      font-size: 1.17em;
+      margin: 1em 0;
+      text-shadow: 2px 2px 1px rgba(150, 150, 150, 0.53);
+      text-decoration: underline;
+      font-family: 'Crimson Pro', serif;
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .study-content p {
+      margin: 1em 0;
+      font-family: "Crimson Pro", system-ui;
+      font-weight: 600;
+      font-style: normal;
+    }
+
+    .study-content hr {
+      margin: 0.5em auto;
+      border: none;
+      border-top: 1px solid #9a9a9a;
+    }
+
+    .study-content a {
+      color: rgb(0, 110, 77);
+      text-decoration: none;
+      font-weight: bold;
+      font: italic 600 1em 'Work Sans', sans-serif;
+    }
+
+    .study-content a:visited { color: rgb(0, 0, 172); }
+    .study-content a:hover { color: rgb(0, 166, 243); text-decoration: underline; }
+    .study-content a:active { color: rgb(140, 0, 255); }
+    .study-content a::after { text-decoration: none; font-weight: normal; color: rgb(153, 153, 153); }
+
+    .study-content .ver {
+      background-color: #9f78152f;
+      color: #d59010;
+      text-decoration: underline;
+      border-radius: 1px;
+      font-weight: bold;
+      margin: 1px;
+    }
+
+    .study-content .copy {
+      text-decoration: underline;
+      text-shadow: 1px 1px 1px rgb(150, 150, 150);
+      font: italic 600 1em 'Work Sans', sans-serif;
     }
 
     /* ── FOOTER ── */
@@ -316,7 +389,7 @@
         border-left: 1px solid var(--border);
       }
 
-      iframe { min-height: 500px; }
+      .study-content { min-height: 500px; }
     }
   </style>
 </head>
@@ -379,16 +452,16 @@
         <p>Selecione uma das perguntas ao lado para começar o estudo.</p>
       </div>
 
-      <!-- Iframe container -->
-      <div class="iframe-container" id="iframe-container">
-        <div class="iframe-header">
-          <div class="iframe-question-title" id="iframe-title"></div>
-          <div class="iframe-nav-btns">
+      <!-- Container do estudo -->
+      <div class="study-container" id="study-container">
+        <div class="study-header">
+          <div class="study-question-title" id="study-title"></div>
+          <div class="study-nav-btns">
             <button id="btn-prev" onclick="navigate(-1)">← Anterior</button>
             <button id="btn-next" onclick="navigate(1)">Próximo →</button>
           </div>
         </div>
-        <iframe id="content-frame" src="" title="Conteúdo do estudo"></iframe>
+        <div id="content-body" class="study-content"></div>
       </div>
 
     </div>
@@ -399,28 +472,247 @@
 
 <script>
   // ─────────────────────────────────────────
-  // COLOQUE AQUI OS SEUS LINKS para cada pergunta
+  // CONTEÚDO DOS ESTUDOS para cada pergunta
   // ─────────────────────────────────────────
   const perguntas = [
     {
       titulo: "1. Por que o Senhor Jesus morreu na cruz? Qual o objetivo?",
-      url: "index02.html"   // ← coloque o link da pergunta 1 aqui
+      paginas: [
+        `
+          <h2>1. PARA PAGAR PELO PECADO DA HUMANIDADE</h2>
+          <p>
+              A Bíblia ensina que todos pecaram e estão separados da glória de Deus (<span class="ver">ROMANOS 3:23</span>). O pecado gera morte espiritual e física (<span class="ver">ROMANOS 6:23</span>). Jesus morreu para pagar o preço desse pecado e nos reconciliar com Deus.
+          </p>
+          <p><span class="ver">ISAÍAS 53:5</span>: "Mas ele foi ferido pelas nossas transgressões e moído pelas nossas iniquidades; o castigo que nos traz a paz estava sobre ele, e pelas suas pisaduras fomos sarados."
+          </p>
+          <p><span class="ver">1 PEDRO 2:24</span>: "Ele mesmo levou em seu corpo os nossos pecados sobre o madeiro, para que nós, mortos para os pecados, vivamos para a justiça."</p>
+          <hr>
+          <h2>2. PARA RECONCILIAR O HOMEM COM DEUS</h2>
+          <p>O pecado criou uma barreira entre Deus e a humanidade, mas a morte de Jesus trouxe reconciliação.</p>
+          <p><span class="ver">ROMANOS 5:10</span>: "Porque, se nós, quando éramos inimigos, fomos reconciliados com Deus pela morte de seu Filho, muito mais, estando já reconciliados, seremos salvos pela sua vida."
+          </p>
+          <p><span class="ver">2 CORÍNTIOS 5:18-19</span>: "E tudo isto provém de Deus, que nos reconciliou consigo mesmo por Jesus Cristo."
+          </p>
+          <hr>
+          <h2>3. PARA DEMONSTRAR O AMOR DE DEUS</h2>
+          <p>A morte de Jesus é a maior prova do amor de Deus pela humanidade.</p>
+          <p><span class="ver">JOÃO 3:16</span>: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna."</p>
+          <p><span class="ver">ROMANOS 5:8</span>: "Mas Deus prova o seu amor para conosco em que Cristo morreu por nós, sendo nós ainda pecadores."</p>
+          <hr>
+          <h2>4. PARA CUMPRIR AS PROFECIAS</h2>
+          <p>A morte de Jesus foi profetizada no Antigo Testamento como parte do plano redentor de Deus.</p>
+          <p><span class="ver">ISAÍAS 53</span>: Todo o capítulo fala sobre o sofrimento e a morte do "Servo Sofredor".</p>
+          <p><span class="ver">SALMO 22</span>: Detalha de forma impressionante os sofrimentos de Cristo na cruz.
+          </p>
+          <hr>
+          <h2>5. PARA TRIUNFAR SOBRE O PODER DO DIABO E DA MORTE</h2>
+          <p>Jesus venceu o poder do pecado, da morte e de Satanás ao morrer na cruz e ressuscitar.
+          </p>
+          <p><span class="ver">HEBREUS 2:14</span>: "Para que, pela morte, derrotasse aquele que tinha o poder da morte, isto é, o diabo."
+          </p>
+          <p><span class="ver">COLOSSENSES 2:14-15</span>: "E, havendo riscado a cédula que era contra nós nas suas ordenanças, a qual de alguma maneira nos era contrária, a removeu do meio de nós, cravando-a na cruz. E, despojando os principados e potestades, os expôs publicamente e deles triunfou em si mesmo."
+          </p>
+          <hr>
+          <h2>6. PARA OFERECER SALVAÇÃO A TODOS OS QUE CRÊEM</h2>
+          <p>A morte de Jesus torna possível a salvação para todos os que creem nele.
+          </p>
+          <p><span class="ver">ATOS 4:12</span>: "E em nenhum outro há salvação, porque também debaixo do céu nenhum outro nome há, dado entre os homens, pelo qual devamos ser salvos."</p>
+          <p><span class="ver">EFÉSIOS 2:8-9</span>: "Porque pela graça sois salvos, por meio da fé; e isso não vem de vós, é dom de Deus. Não vem das obras, para que ninguém se glorie."</p>
+          <hr>
+          <h2>7. PARA NOS DAR EXEMPLO DE SACRIFÍCIO E HUMILDADE</h2>
+          <p>A cruz é também um exemplo de amor sacrificial e humildade que os seguidores de Cristo são chamados a imitar
+          </p>
+          <p><span class="ver">FILIPENSES 2:5-8</span>: "De sorte que haja em vós o mesmo sentimento que houve também em Cristo Jesus... a si mesmo se humilhou, sendo obediente até a morte, e morte de cruz."</p>
+          <p><span class="ver">1 PEDRO 2:21</span>: "Cristo sofreu por nós, deixando-nos o exemplo, para que sigamos as suas pisadas."</p>
+          <p><a href="#" onclick="openSubpage(1); return false;">Ir para a proxima página.</a></p>
+        `,
+        `
+          <h2>Porque o senhor Jesus Cristo morreu na cruz é por um motivo,para todo o homem crer no senhor.
+          </h2>
+          <p class="ver">2 coríntios 5:15-17</p>
+          <p class="ver">1 tessalonicenses 5:9-10</p>
+          <p class="ver">Gálatas 1:4-12</p>
+          <p class="ver">Romanos 5:8-12</p>
+          <hr>
+          <p>Mais mesmo guando senhor Jesus Cristo morreu na cruz para nós salvar,os homens não ligaram para morte dele.</p>
+          <p>Porque homem só liga para outras coisas, ele não se interessa com as coisas do senhor Jesus Cristo.</p>
+          <p class="ver">Salmos 10:4-12.</p>
+          <p>E mais  uma coisa, para crer no senhor Jesus Cristo para ser salvo não é em um dia ,leva tempo, mais não leva tempo por causa da bíblia, demora por causa de nós pecadores compreender a bíblia </p>
+          <p class="ver">Eclesiastes 3:1</p>
+
+          <p><a href="#" onclick="openSubpage(0); return false;">Voltar para a página anterior.</a></p>
+          <p class="copy">&copy;IrmãosemCristo</p>
+        `
+      ]
     },
     {
       titulo: "2. O que Ele efetuou com sua obra e seu sangue por nós?",
-      url: "index05.html"   // ← coloque o link da pergunta 2 aqui
+      paginas: [
+        `
+          <h2>1. PERDÃO DOS PECADOS</h2>
+          <p>O sangue de Jesus foi derramado para perdoar nossos pecados. Antes, os sacrifícios de animais cobriam os pecados temporariamente, mas o sangue de Cristo os removeu de forma definitiva.</p>
+          <p><span class="ver">EFÉSIOS 1:7</span>: "Em quem temos a redenção pelo seu sangue, a remissão das ofensas, segundo as riquezas da sua graça."</p>
+          <p><span class="ver">HEBREUS 9:22</span>: "E quase todas as coisas, segundo a lei, se purificam com sangue; e sem derramamento de sangue não há remissão."</p>
+          <hr>
+          <h2>2. REDENÇÃO E LIBERTAÇÃO DO PECADO</h2>
+          <p>Jesus nos resgatou da escravidão do pecado. Seu sacrifício nos libertou da culpa e do domínio do pecado.</p>
+          <p><span class="ver">1 PEDRO 1:18-19</span>: "Sabendo que não foi com coisas corruptíveis, como prata ou ouro, que fostes resgatados... mas com o precioso sangue de Cristo, como de um cordeiro imaculado e incontaminado."</p>
+          <p><span class="ver">ROMANOS 6:6</span>: "Sabendo isto, que o nosso velho homem foi com ele crucificado, para que o corpo do pecado seja destruído, e não sirvamos mais ao pecado como escravos."</p>
+          <hr>
+          <h2>3. JUSTIFICAÇÃO DIANTE DE DEUS</h2>
+          <p>A morte de Jesus nos declara justos diante de Deus. É como se nunca tivéssemos pecado, porque somos cobertos pela justiça de Cristo.</p>
+          <p><span class="ver">ROMANOS 5:9</span>: "Logo, muito mais agora, sendo justificados pelo seu sangue, seremos por ele salvos da ira."</p>
+          <p><span class="ver">2 CORÍNTIOS 5:21</span>: "Aquele que não conheceu pecado, o fez pecado por nós; para que nele fôssemos feitos justiça de Deus."</p>
+          <hr>
+          <h2>4. PAZ COM DEUS E RECONCILIAÇÃO</h2>
+          <p>Antes éramos inimigos de Deus por causa do pecado, mas o sacrifício de Cristo nos reconciliou com Ele.</p>
+          <p><span class="ver">ROMANOS 5:1</span>: "Sendo, pois, justificados pela fé, temos paz com Deus, por nosso Senhor Jesus Cristo."</p>
+          <p><span class="ver">COLOSSENSES 1:20</span>: "E que, havendo por ele feito a paz pelo sangue da sua cruz, por meio dele reconciliasse consigo mesmo todas as coisas."</p>
+          <hr>
+          <h2>5. PURIFICAÇÃO E SANTIFICAÇÃO</h2>
+          <p>O sangue de Jesus nos purifica de toda injustiça e nos santifica, nos separando para Deus.</p>
+          <p><span class="ver">1 JOÃO 1:7</span>: "O sangue de Jesus Cristo, seu Filho, nos purifica de todo pecado."</p>
+          <p><span class="ver">HEBREUS 13:12</span>: "Por isso também Jesus, para santificar o povo pelo seu próprio sangue, padeceu fora da porta."</p>
+          <hr>
+          <h2>6. ACESSO DIRETO A DEUS</h2>
+          <p>Antes, apenas o sumo sacerdote podia entrar no Santo dos Santos, mas a morte de Jesus rasgou o véu, dando-nos acesso direto ao Pai.</p>
+          <p><span class="ver">HEBREUS 10:19-20</span>: "Tendo, pois, irmãos, ousadia para entrar no santuário, pelo sangue de Jesus, pelo novo e vivo caminho que ele nos consagrou, pelo véu, isto é, pela sua carne."</p>
+          <p><span class="ver">EFÉSIOS 2:13</span>: "Mas agora, em Cristo Jesus, vós, que antes estáveis longe, já pelo sangue de Cristo chegastes perto."</p>
+          <hr>
+          <h2>7. VITÓRIA SOBRE O DIABO E O PODER DAS TREVAS</h2>
+          <p>A obra da cruz derrotou Satanás e suas acusações contra nós.</p>
+          <p><span class="ver"><span class="ver"></span></span>: "E eles o venceram pelo sangue do Cordeiro e pela palavra do seu testemunho."</p>
+          <p><span class="ver">COLOSSENSES 2:14-15</span>: "Havendo riscado a cédula que era contra nós... cravando-a na cruz. E, despojando os principados e potestades, os expôs publicamente e deles triunfou em si mesmo."</p>
+          <hr>
+          <h2>8. ADOÇÃO COMO FILHOS DE DEUS</h2>
+          <p>Através da obra de Jesus, nos tornamos filhos e filhas de Deus, membros da sua família.</p>
+          <p><span class="ver">JOÃO 1:12</span>: "Mas a todos quantos o receberam deu-lhes o poder de serem feitos filhos de Deus, aos que creem no seu nome."</p>
+          <p><span class="ver">GÁLATAS 4:4-5</span>: "Deus enviou seu Filho... para remir os que estavam debaixo da lei, a fim de recebermos a adoção de filhos."</p>
+          <hr>
+          <h2>9. GARANTIA DE VIDA ETERNA</h2>
+          <p>O sangue de Cristo garante nossa vida eterna e a ressurreição dos mortos.</p>
+          <p><span class="ver">JOÃO 6:54</span>: "Quem come a minha carne e bebe o meu sangue tem a vida eterna, e eu o ressuscitarei no último dia."</p>
+          <p><span class="ver">1 JOÃO 5:11-12</span>: "E este é o testemunho: que Deus nos deu a vida eterna; e esta vida está em seu Filho."</p>
+          <hr>
+          <h2>10. UM NOVO E VIVO CAMINHO</h2>
+          <p>A morte de Jesus inaugurou um novo pacto, uma nova aliança com Deus, baseada na graça.</p>
+          <p><span class="ver">HEBREUS 9:15</span>: "E, por isso, é mediador de um novo testamento, para que, intervindo a morte para remissão das transgressões que havia debaixo do primeiro testamento, os chamados recebam a promessa da herança eterna."</p>
+          <p><span class="ver">MATEUS 26:28</span>: "Porque isto é o meu sangue, o sangue do novo testamento, que é derramado por muitos, para remissão dos pecados."</p>
+          <p><a href="#" onclick="openSubpage(1); return false;">Ir para a proxima página.</a></p>
+          <p class="copy">&copy;IrmãosemCristo</p>
+        `,
+        `
+          <h2>Senhor Jesus Cristo tomou o nosso lugar,e nós não mereciamos ,ele morreu na  cruz para que todos venham crer nele</h2>
+          <hr>
+          <p><span class="ver">Romanos 5:8-12</span></p>
+          <p><span class="ver">2 coríntios 5:15</span></p>
+
+          <p><a href="#" onclick="openSubpage(0); return false;">Voltar para a página anterior.</a></p>
+          <p class="copy">&copy;IrmãosemCristo</p>
+        `
+      ]
     },
     {
       titulo: "3. Como agora devemos andar e viver neste mundo como cristãos?",
-      url: "index04.html"   // ← coloque o link da pergunta 3 aqui
+      paginas: [
+        `
+          <h2>1. ANDAR EM AMOR</h2>
+          <p>Amar a Deus e ao próximo é o maior mandamento e a base da vida cristã.</p>
+          <p><span class="ver">MATEUS 22:37-39</span>: "Amarás o Senhor teu Deus de todo o teu coração, de toda a tua alma e de todo o teu entendimento... Amarás o teu próximo como a ti mesmo."</p>
+          <p><span class="ver">EFÉSIOS 5:1-2</span>: "Sede, pois, imitadores de Deus, como filhos amados; e andai em amor, como também Cristo vos amou e se entregou a si mesmo por nós."</p>
+          <hr>
+          <h2>
+
+              2. VIVER EM SANTIDADE</h2>
+          <p>A santidade é uma resposta ao chamado de Deus para sermos separados do pecado e dedicados a Ele.</p>
+          <p><span class="ver">1 PEDRO 1:15-16</span>: "Mas, como é santo aquele que vos chamou, sede vós também santos em toda a vossa maneira de viver."</p>
+          <p><span class="ver">2 CORÍNTIOS 7:1</span>: "Purifiquemo-nos de toda a imundícia da carne e do espírito, aperfeiçoando a santificação no temor de Deus."</p>
+          <hr>
+          <h2>3. CAMINHAR EM OBEDIÊNCIA À PALAVRA DE DEUS</h2>
+          <p>A obediência é uma expressão de nosso amor por Deus e nossa fé genuína.</p>
+          <p><span class="ver">JOÃO 14:15</span>: "Se me amais, guardai os meus mandamentos."</p>
+          <p><span class="ver">TIAGO 1:22</span>: "E sede cumpridores da palavra, e não somente ouvintes, enganando-vos com falsos discursos."</p>
+          <hr>
+          <h2>4. ANDAR NO ESPÍRITO</h2>
+          <p>Viver no Espírito é permitir que o Espírito Santo nos guie e nos transforme continuamente.</p>
+          <p><span class="ver">GÁLATAS 5:16</span>: "Digo, porém: Andai em Espírito, e não cumprireis a concupiscência da carne."</p>
+          <p><span class="ver">ROMANOS 8:14</span>: "Porque todos os que são guiados pelo Espírito de Deus, esses são filhos de Deus."</p>
+          <hr>
+          <h2>5. CULTIVAR UMA VIDA DE ORAÇÃO E GRATIDÃO</h2>
+          <p>A oração e a gratidão mantêm nossa comunhão com Deus e fortalecem nossa fé.</p>
+          <p><span class="ver">1 TESSALONICENSES 5:17-18</span>: "Orai sem cessar. Em tudo dai graças, porque esta é a vontade de Deus em Cristo Jesus para convosco."</p>
+          <p><span class="ver">FILIPENSES 4:6</span>: "Não estejais inquietos por coisa alguma; antes as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica com ação de graças."</p>
+          <hr>
+          <h2>6. TESTEMUNHAR COM BOAS OBRAS</h2>
+          <p>Nossas atitudes devem refletir o caráter de Cristo e ser um testemunho vivo de sua graça.</p>
+          <p><span class="ver">MATEUS 5:16</span>: "Assim resplandeça a vossa luz diante dos homens, para que vejam as vossas boas obras e glorifiquem a vosso Pai, que está nos céus."</p>
+          <p><span class="ver">TIAGO 2:17</span>: "Assim também a fé, se não tiver as obras, é morta em si mesma."</p>
+          <hr>
+          <h2>7. VIVER EM HUMILDADE E SERVIÇO</h2>
+          <p>A humildade e o serviço ao próximo são marcas do verdadeiro discípulo de Cristo.</p>
+          <p><span class="ver">FILIPENSES 2:3-4</span>: "Nada façais por contenda ou por vanglória, mas por humildade; cada um considere os outros superiores a si mesmo."</p>
+          <p><span>MARCOS 10:45</span>: "Porque o Filho do Homem também não veio para ser servido, mas para servir e dar a sua vida em resgate de muitos."</p>
+          <hr>
+          <h2>8. SUPORTAR AS DIFICULDADES COM FÉ E ESPERANÇA</h2>
+          <p>Os cristãos são chamados a perseverar nas provações, confiando na fidelidade de Deus.</p>
+          <p><span class="ver">ROMANOS 5:3-4</span>: "E não somente isto, mas também nos gloriamos nas tribulações; sabendo que a tribulação produz a paciência, e a paciência a experiência, e a experiência a esperança."</p>
+          <p><span class="ver">TIAGO 1:2-3</span>: "Meus irmãos, tende grande gozo quando cairdes em várias tentações, sabendo que a prova da vossa fé produz a paciência."</p>
+          <hr>
+          <h2>9. EVITAR O PECADO E RENUNCIAR AO MUNDO</h2>
+          <p>A amizade com o mundo é inimizade com Deus. Precisamos nos afastar do pecado e da corrupção do mundo.</p>
+          <p><span class="ver">ROMANOS 12:2</span>: "E não sede conformados com este mundo, mas sede transformados pela renovação do vosso entendimento."</p>
+          <p><span class="ver">1 JOÃO 2:15-16</span>: "Não ameis o mundo, nem o que no mundo há. Se alguém ama o mundo, o amor do Pai não está nele."</p>
+          <hr>
+          <h2>10. VIVER EM COMUNHÃO COM OUTROS CRENTES</h2>
+          <p>A comunhão com os irmãos fortalece a fé, traz encorajamento e apoio mútuo.</p>
+          <p><span class="ver">HEBREUS 10:24-25</span>: "E consideremo-nos uns aos outros, para nos estimularmos ao amor e às boas obras, não deixando a nossa congregação."</p>
+          <p><span class="ver">ATOS 2:42</span>: "E perseveravam na doutrina dos apóstolos, e na comunhão, e no partir do pão, e nas orações."</p>
+          <p><a href="#" onclick="openSubpage(1); return false;">Ir para a proxima página.</a></p>
+          <p class="copy">&copy;IrmãosemCristo</p>
+        `,
+        `
+          <h2>Devemos seguir os caminhos dele e devemos mostrar a palavra para que outros se comvertam.</h2>
+          <hr>
+          <h3>Converter </h3>
+          <p><span class="ver">Lucas 15:10</span></p>
+          <hr>
+          <h3>Mostra a palavra </h3>
+          <p><span class="ver">2 Timóteo 4:2-3</span></p>
+          <hr>
+          <h3>Seguir os caminhos dele</h3>
+          <p><span class="ver">Salmos 25:4-5</span></p>
+
+          <p><a href="#" onclick="openSubpage(0); return false;">Voltar para a página anterior.</a></p>
+          <p class="copy">&copy;IrmãosemCristo</p>
+        `
+      ]
     }
   ];
   // ─────────────────────────────────────────
 
   let atual = -1;
+  let subpaginaAtual = 0;
+
+  function renderSubpage() {
+    const p = perguntas[atual];
+    const contentBody = document.getElementById('content-body');
+    contentBody.innerHTML = p.paginas[subpaginaAtual];
+    contentBody.scrollTop = 0;
+  }
+
+  function openSubpage(subIdx) {
+    if (atual < 0) return;
+    const p = perguntas[atual];
+    if (subIdx >= 0 && subIdx < p.paginas.length) {
+      subpaginaAtual = subIdx;
+      renderSubpage();
+      document.getElementById('content-area').scrollIntoView({ behavior: 'smooth' });
+    }
+  }
 
   function openQuestion(idx) {
     atual = idx;
+    subpaginaAtual = 0;
     const p = perguntas[idx];
 
     // Atualiza nav ativa
@@ -428,13 +720,13 @@
       b.classList.toggle('active', i === idx);
     });
 
-    // Atualiza iframe
-    document.getElementById('iframe-title').textContent = p.titulo;
-    document.getElementById('content-frame').src = p.url;
+    // Atualiza conteúdo via JavaScript
+    document.getElementById('study-title').textContent = p.titulo;
+    renderSubpage();
 
-    // Mostra iframe, esconde placeholder
+    // Mostra conteúdo, esconde placeholder
     document.getElementById('placeholder').style.display = 'none';
-    document.getElementById('iframe-container').classList.add('visible');
+    document.getElementById('study-container').classList.add('visible');
 
     // Atualiza botões anterior/próximo
     document.getElementById('btn-prev').disabled = idx === 0;
